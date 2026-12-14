@@ -12,7 +12,7 @@ Clone the repository, navigate to the project directory and install the required
 pip install -r requirements.txt
 ```
 
-Python 3.10 or newer is required by the source code. The installed dependency versions may require a newer Python version.
+Python 3.12 is required by the source code. The installed dependency versions may require a newer Python version.
 
 ## Data
 
