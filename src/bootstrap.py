@@ -50,6 +50,6 @@ def moving_block_bootstrap(n, block_length, rng, valid_starts):
     # Construct and concatenate the selected blocks
     sampled_indices = (
         starts[:, None] + np.arange(block_length)
-    ).ravel()
+    ).ravel() # we flatten the array to get a 1D array of indices
 
     return sampled_indices

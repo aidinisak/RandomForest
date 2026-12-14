@@ -35,26 +35,26 @@ class RandomForestFromScratch:
     def fit(self, X, y, timestamps=None):
         """Train the bootstrap regression trees in parallel."""
 
-        X = np.asarray(X, dtype=float)
+        X = np.asarray(X, dtype=float) # convert feature matrix into NumPy array containing floating-point numbers
         y = np.asarray(y, dtype=float)
 
-        if X.ndim != 2 or y.ndim != 1 or len(X) != len(y):
+        if X.ndim != 2 or y.ndim != 1 or len(X) != len(y): # Check if X 2-dim, y 1-dim and bot hcontain same amount of data
             raise ValueError("Invalid dimensions of X or y")
 
-        if X.shape[0] == 0 or X.shape[1] == 0:
+        if X.shape[0] == 0 or X.shape[1] == 0: # atleast one obersvation and one feature
             raise ValueError("Empty training data")
 
-        if not np.isfinite(X).all() or not np.isfinite(y).all():
+        if not np.isfinite(X).all() or not np.isfinite(y).all(): # no NaN or infinity
             raise ValueError("X and y must contain finite values")
 
-        if self.n_trees < 1 or self.max_features < 1:
+        if self.n_trees < 1 or self.max_features < 1: # forest has atleast one tree and one feature is considered at each split
             raise ValueError("Invalid forest parameters")
 
-        n = len(y)
-        rng = np.random.default_rng(self.seed)
+        n = len(y) # number of training observations 
+        rng = np.random.default_rng(self.seed) # generating random seeds for the reg trees
 
         if timestamps is not None:
-
+            # determines where a bootrstrap block can start (there are n-b+1 overlapping block where b block lenght)
             valid_starts = valid_block_starts(
                 timestamps,
                 self.block_length
@@ -77,9 +77,10 @@ class RandomForestFromScratch:
                 rng=rng,
                 valid_starts=valid_starts
             )
+            # generate the indices of the observations belonging to the bootrstrap sample for the current tree
 
             tree_seed = int(rng.integers(0, 2**32 - 1))
-
+            # store tuple: bootstrap indices and seed 
             tasks.append((sampled_indices, tree_seed))
 
         # Train independent trees in parallel
@@ -88,7 +89,7 @@ class RandomForestFromScratch:
             prefer="processes",
             verbose=10
         )(
-            delayed(_fit_single_tree)(
+            delayed(_fit_single_tree)( # delayed() packages the function and its arguments into a task that joblib can execute (to parallelize and not train the tree sequential)
                 X,
                 y,
                 self.max_features,

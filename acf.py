@@ -24,6 +24,7 @@ z_centered = z - np.mean(z)
 # Calculate sample ACF
 max_lag = 720 # 30 days * 24 hours
 
+# sample acf from the notes
 acf = np.array([
     np.sum(z_centered[:len(z)-k] * z_centered[k:])
     / np.sum(z_centered**2)

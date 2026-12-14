@@ -26,17 +26,17 @@ if __name__ == "__main__":
     dataset["target"] = dataset["lag_0"].shift(-horizon)
     dataset = dataset.dropna(subset=["target"])
 
-    print(
-        dataset[["lag_0", "target"]].head(30)
-    )
+    # print(
+    #     dataset[["lag_0", "target"]].head(30)
+    # )
 
-    print(
-        "24h target matches:",
-        np.allclose(
-            dataset["target"].iloc[:-24],
-            dataset["lag_0"].shift(-24).iloc[:-24]
-        )
-    )
+    # print(
+    #     "24h target matches:",
+    #     np.allclose(
+    #         dataset["target"].iloc[:-24],
+    #         dataset["lag_0"].shift(-24).iloc[:-24]
+    #     )
+    # )
 
     # 1. Chronological train-test split
     target_time = dataset.index + pd.Timedelta(hours=horizon)
@@ -57,7 +57,7 @@ if __name__ == "__main__":
     print(f"Test: {len(test)} rows ({test.index.min()} to {test.index.max()})")
 
     # 2. Construct feature matrices and target vectors
-    X_train = train.drop(columns="target").to_numpy(dtype=float)
+    X_train = train.drop(columns="target").to_numpy(dtype=float) # need to drop target because we want to predict it
     y_train = train["target"].to_numpy(dtype=float)
     X_test = test.drop(columns="target").to_numpy(dtype=float)
     y_test = test["target"].to_numpy(dtype=float)
@@ -69,7 +69,7 @@ if __name__ == "__main__":
         min_samples_split=150,
         block_length=block_length,
         seed=4,
-        n_jobs=-1
+        n_jobs=-1 # take all available CPUs
     )
 
     # 4. Train the random forest
@@ -87,7 +87,7 @@ if __name__ == "__main__":
     print(results.head(20))
 
     # 7. Evaluate forecasting performance
-    baseline_predictions = test["lag_0"].to_numpy()
+    baseline_predictions = test["lag_0"].to_numpy() # our naive forecast is to say weather today is the same as weather in 24h 
     baseline_rmse = np.sqrt(np.mean((y_test - baseline_predictions)**2))
     rmse = np.sqrt(np.mean((y_test - predictions)**2))
     improvement = 100 * (1 - rmse / baseline_rmse)
